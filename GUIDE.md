@@ -1,0 +1,225 @@
+# Builders AI Toolkit — Толық тәжірибелік нұсқаулық және қателерден сақтану ережелері
+
+Бұл нұсқаулық **не-root Android (Termux + Shizuku + Wireless ADB)** телефонында AI видео өндіру, телефон мен Chrome браузерін автоматты басқару және YouTube каналын жүргізу кезінде нақты тәжірибеде анықталған **барлық жұмыс істейтін әдістер мен жібермеу керек қателерді** жинақтайды.
+
+---
+
+## 1. Жүйе архитектурасы (4 деңгей)
+
+| Деңгей | Құрал | Не үшін қолданылады | Жылдамдығы |
+|---|---|---|---|
+| **0. API (Экрансыз)** | `youtube-mcp/` | YouTube статистика, Analytics (retention/трафик), пікірлер, SEO, видео жүктеу | ~0.5 сек |
+| **1. Chrome DOM (CDP)** | `android-control-mcp/chrome_cdp.py` | Барлық веб-сайттар: Google Flow Web, Gemini Neon, Google Cloud, YouTube Studio Web (**барлық Google аккаунттары дайын!**) | ~30–50 мс |
+| **2. Native Android UI** | `android-control-mcp/UiDaemon.java` + `server.py` | Native қосымшалар (WhatsApp, Telegram, т.б.): мәтінмен басу, теру, playbook | ~15–50 мс |
+| **3. Автономды AI Конвейер** | `builders-ai/flow_before_after.py` + `pro_montage.py` + `gemini_cloud_montage.py` | **0 LLM лимитпен** 18 тегін сурет + 16 360p клип + QC коллаж + бұлтта 1080p Pro монтаж | ~30 мин / 2 мин видео |
+
+---
+
+## 2. Қадам-қадаммен толық іске қосу нұсқаулығы
+
+### 2.1. Termux ортасын дайындау
+```bash
+pkg update && pkg install -y python ffmpeg ecj dx android-tools termux-api
+pip install requests aiohttp pillow
+termux-setup-storage
+```
+
+### 2.2. `UiDaemon` DEX құрастыру (Shizuku-қауіпсіз)
+```bash
+bash android-control-mcp/build_dex.sh
+```
+> **Маңызды:** `UiDaemon`-ды `/data/local/tmp/ui_daemon.dex` ішіне көшіргенде Android 14+ талаптары бойынша бұрынғы read-only файлды алдымен өшіріп (`rm -f`), жаңасына **`chmod 444`** қою міндетті!
+
+### 2.3. Wireless ADB + Chrome CDP (`127.0.0.1:9222`) қосу
+Бұл телефондағы **өз Android Chrome-ыңызды** (барлық Google аккаунттары, Flow, Gemini, YouTube Studio логинмен дайын!) DOM арқылы басқаруға мүмкіндік береді.
+
+1. **Бір реттік жұптау (мәңгі сақталады):**
+   - **Termux**-ты соңғы қосымшалардан (`≡` → `⋮`) **«Плавающее окно» (қалқымалы терезе)** немесе **«Разделение экрана»** күйінде ашыңыз.
+   - **Настройки → Для разработчиков → Отладка по Wi-Fi → Подключить устройство с помощью кода подключения** басыңыз (терезені жаппаңыз!).
+   - Қалқымалы Termux ішінде теріңіз:
+     ```bash
+     adb pair <IP>:<КОД_ПОРТЫ> <6_САНДЫ_КОД>
+     ```
+2. **Жалғану және Chrome CDP ашу (әр Wi-Fi ауысқанда тек `connect` + `forward`):**
+   ```bash
+   adb connect <IP>:<НЕГІЗГІ_ПОРТ>
+   adb forward tcp:9222 localabstract:chrome_devtools_remote
+   python3 android-control-mcp/chrome_cdp.py version
+   python3 android-control-mcp/chrome_cdp.py tabs
+   ```
+
+### 2.4. YouTube MCP OAuth 2.0 баптау
+1. [Google Cloud Console](https://console.cloud.google.com)-да жоба ашып, екі API-ді **Enable** етіңіз:
+   - **YouTube Data API v3**
+   - **YouTube Analytics API**
+2. **Google Auth Platform → Overview → Get started**: External таңдап сақтаңыз.
+3. **Audience → Test users → + Add users**: YouTube каналыңыз тіркелген **өз Gmail поштаңызды міндетті түрде қосыңыз!**
+4. **Clients → Create Client → Desktop app → Download JSON** (файл `/sdcard/Download/` ішіне түседі).
+5. Termux-та 1 рет кіріңіз (`auth.py` файлды `/sdcard/Download/` ішінен өзі тауып `0600` құқығымен сақтайды):
+   ```bash
+   python3 youtube-mcp/auth.py
+   python3 youtube-mcp/auth.py --status
+   ```
+6. `~/.gemini/config/mcp_config.json` ішіне `config/mcp_config.example.json` үлгісі бойынша `android-control` пен `youtube` серверлерін тіркеңіз.
+
+### 2.5. Автономды 2 минуттық видео өндіру циклі (0 LLM лимит!)
+1. **Тақырып зерттеу (YouTube API):** ең көп қаралым жинаған тақырыптарды `youtube-mcp` (`search_youtube` + `list_videos`) арқылы таңдаңыз.
+2. **Сценарий JSON дайындау:** `builders-ai/project_pool_bunker_keyframes.json` үлгісімен 18 `keyframes` + 16 `clips` жазыңыз.
+3. **1-кезең — 18 тегін ДО → ПОСЛЕ суреті (`Nano Banana 3`, `0 кредит`, ~6 мин):**
+   ```bash
+   adb shell 'svc power stayon true; am start -n com.android.chrome/com.google.android.apps.chrome.Main'
+   python3 -u builders-ai/flow_before_after.py builders-ai/project_pool_bunker_keyframes.json --stage keyframes
+   ```
+   > Дайын болғанда **`kf_collage.jpg`** ашып тексеріңіз — егер қайсыбір суретте брак болса, видеоға кредит кетірмей тұрып тек сол суретті қайта жасаңыз!
+4. **2-кезең — 16 `Start → End` 360p видео (`Omni 1.2 Flash`, `8 кредит/клип`, ~13 мин):**
+   ```bash
+   python3 -u builders-ai/flow_before_after.py builders-ai/project_pool_bunker_keyframes.json --stage videos --from 1 --to 16
+   ```
+5. **3-кезең — 64 кадрлық QC тексеру (міндетті!):**
+   ```bash
+   python3 -u builders-ai/pro_montage.py builders-ai/project_pool_bunker_keyframes.json qc
+   ```
+   > `qc_collage.jpg` файлын қараңыз: егер 1–2 клипте абсурд/артефакт болса, `state.json`-нан сол клип ID-ін өшіріп, `--from N --to N` арқылы тек соны қайта жасаңыз!
+6. **4-кезең — 1080p Pro Монтаж (2 нұсқа):**
+   - **А) Бұлтта `Gemini Neon Task` арқылы (ұсынылады — телефон қызбайды, сапасы жоғары!):**
+     Клиптерді `clips_16.zip` (~8 МБ) етіп жинап, Chrome-да `gemini.google.com` ашып:
+     ```bash
+     python3 -u builders-ai/gemini_cloud_montage.py /sdcard/Movies/BuildersAI_PoolBunker_BA/clips_16.zip \
+       --out /sdcard/Download/BuildersAI_Pool_Bunker_2min_1080p.mp4
+     ```
+   - **Б) Жергілікті телефонда FFmpeg арқылы:**
+     ```bash
+     python3 -u builders-ai/pro_montage.py builders-ai/project_pool_bunker_keyframes.json render
+     ```
+7. **5-кезең — Галереяға шығару:**
+   ```bash
+   cp /sdcard/Download/BuildersAI_Pool_Bunker_2min_1080p.mp4 /sdcard/DCIM/
+   termux-media-scan /sdcard/DCIM/BuildersAI_Pool_Bunker_2min_1080p.mp4
+   adb shell content call --uri content://media --method scan_file --arg /storage/emulated/0/DCIM/BuildersAI_Pool_Bunker_2min_1080p.mp4
+   ```
+8. **Экранды қалыпқа келтіру:**
+   ```bash
+   adb shell svc power stayon false
+   ```
+
+---
+
+## 3. ⚠️ ЖІБЕРМЕУ КЕРЕК 19 НАҚТЫ ҚАТЕ (Тәжірибеден алынған!)
+
+### 🎬 А. AI Видео және Промпт қателері (абсурдты 0-ге түсіру)
+
+1. **❌ Промптта `"tripod"` сөзін жазу**
+   - *Не болады:* AI видеоның ішіне кәдімгі физикалық штатив (тренога) салып қояды.
+   - *✅ Дұрыс:* Әрқашан `"Static fixed camera"` немесе `"Locked-off architectural camera"` деп жазыңыз.
+
+2. **❌ Google Flow-дың «Увеличить длину» (Extend) функциясын қолдану**
+   - *Не болады:* 2–3 созудан кейін сапа бұлыңғырланып, түстер мен құрылыс геометриясы «еріп» кетеді.
+   - *✅ Дұрыс:* Әр 8 секундты бөлек **`Frames (Start → End)`** клипімен жасап, FFmpeg-пен `0.08с xfade` арқылы біріктіру.
+
+3. **❌ Тек мәтінмен немесе тек `Start` суретімен таймлапс жасау**
+   - *Не болады:* Камера баяу ауытқып кетеді, ал соңғы кадр келесі этаппен сәйкес келмейді; абсурд кадрлар көбейеді.
+   - *✅ Дұрыс:* Алдымен **`Nano Banana 3`** (`0 кредит`!) арқылы алдыңғы суретті reference етіп **барлық ДО → ПОСЛЕ суреттерін** жасап алыңыз, содан кейін видеоны `Start = kf_k`, `End = kf_{k+1}` етіп жіберіңіз.
+
+4. **❌ Бір 8 секундтық клипке 3–4 үлкен құрылыс этапын сыйғызу**
+   - *Не болады:* AI 8 секундта үлгермей, заттарды ауадан «сиқырмен» пайда қылады немесе геометрияны бұзады (ең басты абсурд көзі!).
+   - *✅ Дұрыс:* **1 клип = тек 1 қарапайым физикалық этап** (мысалы: 1) тек шұңқыр қазу, 2) тек еден бетон құю, 3) тек қабырға көтеру, 4) тек төбе жабу).
+
+5. **❌ `Start`/`End` суреттерінде адам жоқ кезде видео промптта `"builders..."` жазу**
+   - *Не болады:* Құрылысшылар кенеттен «еритіндей» пайда болып, клип соңында ғайып болады, қол-аяғы бұзылады.
+   - *✅ Дұрыс:* Не **мүлде адамсыз таза стоп-моушн / self-assembling таймлапс** (`no people, clean architectural timelapse`), не 1–2 жұмысшыны `Start` және `End` суреттерінің өзінде тұрақты бекітіп салу.
+
+6. **❌ `Start → End` видео промптын 350+ таңба қылып тым ұзарту**
+   - *Не болады:* `Start` пен `End` суреттері визуалды өзгерісті өзі көрсетіп тұр; тым ұзын промпт AI-ды шатастырып, артық заттар ойдан қостырады.
+   - *✅ Дұрыс:* 1–2 қысқа, нақты сөйлем: тек **қозғалыс түрі + табиғи ASMR дыбысы** (мысалы: *«Steady architectural construction timelapse from start frame to end frame: concrete smoothly fills the pit walls, no teleporting objects, natural daylight, realistic construction ASMR.»*).
+
+7. **❌ `qc_collage.jpg` тексермей бірден финал монтаж жасау**
+   - *Не болады:* 1 ғана брак клип бүкіл 2 минуттық видеоның басын немесе ортасын бұзады (мысалы, `Clip 01` қате суретпен кеткенін тек `qc_collage.jpg` арқылы 1 секундта ұстадық!).
+   - *✅ Дұрыс:* Монтаж алдында міндетті түрде `pro_montage.py ... qc` іске қосып, 64 кадрды 1 көзбен тексеріңіз.
+
+---
+
+### 📱 Б. Android / Shizuku / ADB / Chrome CDP техникалық қателері
+
+8. **❌ `dx` компиляторын әдепкі жадымен іске қосу**
+   - *Не болады:* 2.5 минутқа созылып, Android LMK (Low Memory Killer) **Shizuku-ды өлтіріп тастайды**.
+   - *✅ Дұрыс:* Әрқашан `android-control-mcp/build_dex.sh` (`dalvikvm -Xcompiler-option --compiler-filter=quicken -Xmx128m`) қолданыңыз (<5 сек, Shizuku аман).
+
+9. **❌ Chrome веб-сайттарын `UiDaemon` + скриншотпен басқару**
+   - *Не болады:* `UiDaemon` Chrome WebView ішіндегі HTML түймелерді көрмейді (тек `"Веб-версия"` дейді) → 2 минуттық жұмыс 18 минутқа созылып, көп LLM лимитін жейді.
+   - *✅ Дұрыс:* Барлық веб-сайттарда **Chrome CDP (`chrome_cdp.py`, `127.0.0.1:9222`)** қолданыңыз — DOM 50 мс-та көрінеді.
+
+10. **❌ `@chrome_devtools_remote` сокетіне Shizuku (`u:r:shell:s0`) арқылы тікелей жалғану**
+    - *Не болады:* `java.io.IOException: Permission denied` (Android SELinux оған тек ресми `adbd` процесіне рұқсат береді).
+    - *✅ Дұрыс:* Тек ресми `adb forward tcp:9222 localabstract:chrome_devtools_remote` қолданыңыз.
+
+11. **❌ CDP сұраныстарында `Host: localhost` тақырыбын ұмыту**
+    - *Не болады:* Android Chrome `@chrome_devtools_remote` `Host: 127.0.0.1:9222` келгенде байланысты бірден үзеді (`ServerDisconnectedError`).
+    - *✅ Дұрыс:* Барлық HTTP және WebSocket CDP сұраныстарына **`headers={"Host": "localhost"}`** беру (`chrome_cdp.py` ішінде дайын).
+
+12. **❌ `adb pair` кезінде Настройки-ден шығып кету немесе Shizuku хабарламасына код жазу**
+    - *Не болады:* Настройки-ден ауысқан сәтте Android жұптау портын жауып тастайды (`protocol fault`); ал көк мысық иконкалы хабарламаға жазсаңыз, Termux емес Shizuku жұпталады.
+    - *✅ Дұрыс:* Termux-ты **қалқымалы терезеде (Floating window)** ашып, диалог ашық тұрғанда `adb pair <IP>:<порт> <код>` теру.
+
+13. **❌ Генерация кезінде Chrome-ды фонға түсіру немесе экранды өшіру**
+    - *Не болады:* Android фондық Chrome-ның JS рендерін қатырып тастайды → CDP `TimeoutError` береді.
+    - *✅ Дұрыс:* Ұзақ скрипт кезінде `adb shell 'svc power stayon true; am start -n com.android.chrome/com.google.android.apps.chrome.Main'` қосып, аяқталғанда `svc power stayon false` қайтару.
+
+14. **❌ Google Flow / Gemini Web-те `element.click()` арқылы Submit басу**
+    - *Не болады:* `isTrusted: false` болғандықтан Angular/reCAPTCHA басуды елемейді; немесе пернетақта ашылып-жабылғанда `y` координаты жылжып кетеді.
+    - *✅ Дұрыс:* Мәтінді CDP `Input.insertText`-пен жазып → `blur()` арқылы пернетақтаны жабу → `0.6с` күтіп, **CDP `Input.dispatchMouseEvent`** (`mousePressed` + `mouseReleased`) арқылы басу.
+
+15. **❌ Flow `Start`/`End` тізімінде бірінші `cdk-virtual-scroll-viewport`-ты скроллдау**
+    - *Не болады:* Бетте **екі** `cdk-virtual-scroll-viewport` бар — біріншісі артқы галерея, екіншісі ғана `Start`/`End` тізімі! Біріншісін скроллдасаңыз `kf_00`/`kf_01` ешқашан табылмайды.
+    - *✅ Дұрыс:* `.asset-thumbnail` бар viewport-ты таңдап скроллдау және сурет URL-ын `url.split('?')[0].split('=')[0]` арқылы салыстыру (`=s512-rw` vs `=s128-rw` айырмасын елемеу үшін).
+
+16. **❌ Flow видеосын браузер ішіндегі `fetch()`-пен жүктеуге тырысу немесе `<video>` тегін күту**
+    - *Не болады:* Flow галереясында дайын видео `<video>` емес, `img[alt="Generated video thumbnail"]` болып шығады; ал видео сілтемесі `fetch()` кезінде CORS (`TypeError: Failed to fetch`) береді.
+    - *✅ Дұрыс:* Жаңа `img[alt="Generated video thumbnail"]` шыққан сәтте оның `src` негізіне **`=mm,18,15?authuser=8`** жалғап, CDP `Network.getCookies` + Python `requests` арқылы 0.4 сек-та тікелей жүктеу!
+
+---
+
+### 🔧 В. Termux / FFmpeg / YouTube / Қауіпсіздік қателері
+
+17. **❌ Termux-та `/tmp/` папкасына жазу немесе FFmpeg 9.x-та `-sseof -0.06` / `-vsync 0` қолдану**
+    - *Не болады:* `/tmp/` `Permission denied` береді; FFmpeg 9.x-та `-sseof -0.06` бос кадр шығарады (exit code 8).
+    - *✅ Дұрыс:* Тек `$TMPDIR` немесе `/sdcard/Movies/...` қолданыңыз; соңғы кадр үшін `-sseof -0.6` (`-vsync 0`-сіз).
+
+18. **❌ Әлсіз телефонда ауыр 1080p рендер жасау немесе видеоны MediaStore-сыз Галереядан іздеу**
+    - *Не болады:* Телефон қызып баяулайды, ал Python жазған MP4 файл Галереяда көрінбейді.
+    - *✅ Дұрыс:* `clips_16.zip` (~8 МБ) архивін **`Gemini Neon Task`** бұлтына жіберіп Google серверінде рендерлетіңіз; жүктеген соң `termux-media-scan` + `content call --uri content://media --method scan_file` шақырыңыз.
+
+19. **❌ Google Cloud OAuth-та `Test users` қоспау немесе GitHub-қа құпия кілт жіберіп алу**
+    - *Не болады:* `Test users` болмаса Google `Error 403: access_denied` деп блоктайды; ал `client_secret.json` / `token.json` GitHub-қа түссе аккаунт қауіпке ұшырайды.
+    - *✅ Дұрыс:* Өз Gmail-іңізді `Audience → Test users` ішіне қосыңыз, `.gitignore` қорғанысын сақтаңыз, `git push` алдында `GOCSPX-` / `ya29.` / `AIza` жоқтығын тексеріңіз.
+
+---
+
+## 4. Ақауларды жылдам шешу кестесі (Troubleshooting)
+
+| Қате / Белгі | Себебі | 1 жолдық шешім |
+|---|---|---|
+| `Server is not running` (`rish`) | Shizuku өшіп қалды | Shizuku қосымшасын ашып қайта қосыңыз |
+| `RISH_APPLICATION_ID is not set` | Орта айнымалысы жоқ | `export RISH_APPLICATION_ID=com.termux` |
+| `adb: device offline` | Wi-Fi отладка порты ауысты | Настройки-ден жаңа портты алып `adb connect <IP>:<PORT> && adb forward tcp:9222 localabstract:chrome_devtools_remote` |
+| `SSLV3_ALERT_CERTIFICATE_UNKNOWN` | Termux `adb` әлі жұпталмаған | Қалқымалы Termux арқылы 1 рет `adb pair <IP>:<код_порты> <6_сан>` |
+| `ServerDisconnectedError` (CDP 9222) | `Host: localhost` жоқ немесе Chrome жабық | Chrome-ды ашып, `chrome_cdp.py` қолданыңыз |
+| `Sorry, this video failed to generate` | Flow уақытша қатесі (кредит қайтарылады!) | `flow_before_after.py` автоматты 3 рет қайталайды |
+| `Clip N` реті ауысып кетті | Параллель генерациялар бірге бітті | `gallery_videos.json` арқылы галереяны басынан аяғына дейін кері ретпен (`reversed`) синхрондаңыз |
+| Видео Галереяда көрінбейді | Android MediaStore сканерлемеген | `termux-media-scan <файл>` және `adb shell content call --uri content://media --method scan_file --arg <файл>` |
+
+---
+
+## 5. Идеал таймлапс промпт шаблоны (Абсурдсыз!)
+
+Келесі видеода жоғары сапа алу үшін мына 4 алтын ережені ұстаныңыз:
+
+1. **Суреттер (ДО → ПОСЛЕ, `Nano Banana 3`, 0 кредит):**
+   - `kf_00`: Нақты локация, статикалық ракурс, таза жарық, **адамсыз** (немесе тұрақты 1 стиль).
+   - `kf_{k}` (`ref = kf_{k-1}`): *"Edit this exact photo keeping the identical camera angle, background, lighting, and perspective. Only add ONE single construction step: [1 нақты өзгеріс]."*
+2. **Видеолар (`Start = kf_k`, `End = kf_{k+1}`, `Omni 1.2 Flash 360p`):**
+   - Қысқа, нақты қозғалыс промпты (1–2 сөйлем, `"tripod"` сөзінсіз, жаңа объект қоспай):
+     > *"Steady photorealistic architectural timelapse smoothly transitioning from the start frame to the end frame, static fixed camera, no morphing or teleporting objects, natural lighting, crisp [дыбыс түрі] ASMR."*
+3. **Монтаж (`Gemini Neon Task` немесе `pro_montage.py`):**
+   - Бір камерадағы жалғасқан кесіктерде: `0.167с` басқы кадрды қиып + `0.083с` `xfade=fade` (қатып қалу = 0!).
+   - Ракурс ауысқанда: `0.292с` `xfade=fade`.
+   - 360p → 1080p: `Lanczos` + `hqdn3d=1.5:1.5:4:4` + `unsharp=5:5:0.75:5:5:0.0` + 2-pass `-14 LUFS` дыбыс.
