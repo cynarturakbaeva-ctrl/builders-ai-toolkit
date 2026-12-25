@@ -1,0 +1,222 @@
+{
+  "whatsapp_send": {
+    "description": "Send a WhatsApp message to any contact (auto-backs out of open chats, fuzzy-matches Kazakh/Russian names, uses keyboard-less ACTION_SET_TEXT + ACTION_CLICK).",
+    "params": [
+      "contact",
+      "text"
+    ],
+    "steps": [
+      {
+        "action": "open_app",
+        "app": "WhatsApp",
+        "wait_ms": 200
+      },
+      {
+        "action": "back_until",
+        "query": "Чаты",
+        "max_backs": 3
+      },
+      {
+        "action": "scroll_until",
+        "query": "{contact}",
+        "direction": "up",
+        "max_swipes": 3,
+        "click": true
+      },
+      {
+        "action": "set_text",
+        "query": "Сообщение",
+        "text": "{text}",
+        "timeout_ms": 2500
+      },
+      {
+        "action": "click",
+        "query": "Отправить",
+        "timeout_ms": 2000
+      }
+    ]
+  },
+  "telegram_send": {
+    "description": "Send a Telegram message to any contact via UI.",
+    "params": [
+      "contact",
+      "text"
+    ],
+    "steps": [
+      {
+        "action": "open_app",
+        "app": "Telegram",
+        "wait_ms": 200
+      },
+      {
+        "action": "back_until",
+        "query": "Telegram",
+        "max_backs": 3,
+        "optional": true
+      },
+      {
+        "action": "scroll_until",
+        "query": "{contact}",
+        "direction": "up",
+        "max_swipes": 3,
+        "click": true
+      },
+      {
+        "action": "set_text",
+        "query": "Сообщение",
+        "text": "{text}",
+        "timeout_ms": 2500
+      },
+      {
+        "action": "click",
+        "query": "Отправить",
+        "timeout_ms": 2000
+      }
+    ]
+  },
+  "youtube_search": {
+    "description": "Search YouTube directly via Intent and wait for results.",
+    "params": [
+      "query"
+    ],
+    "steps": [
+      {
+        "action": "web_search",
+        "engine": "youtube",
+        "query": "{query}",
+        "wait_ms": 700
+      }
+    ]
+  },
+  "google_flow_video": {
+    "description": "Open Google Flow, create a new project, configure Video mode (aspect + quality), enter prompt via ACTION_SET_TEXT, and tap Generate.",
+    "params": [
+      "prompt",
+      "aspect",
+      "quality"
+    ],
+    "steps": [
+      {
+        "action": "open_app",
+        "app": "Google Flow",
+        "wait_ms": 400
+      },
+      {
+        "action": "if_exists_click",
+        "query": "Закрыть",
+        "timeout_ms": 400
+      },
+      {
+        "action": "click",
+        "optional": true,
+        "query": "Новый",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "if_exists_click",
+        "query": "Закрыть",
+        "timeout_ms": 400
+      },
+      {
+        "action": "click",
+        "query": "Создать",
+        "timeout_ms": 2500
+      },
+      {
+        "action": "click",
+        "query": "Видео",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "click",
+        "query": "Количество копий",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "click",
+        "optional": true,
+        "query": "{aspect}",
+        "timeout_ms": 1000
+      },
+      {
+        "action": "click",
+        "optional": true,
+        "query": "{quality}",
+        "timeout_ms": 1000
+      },
+      {
+        "action": "set_text",
+        "query": "",
+        "text": "{prompt}",
+        "timeout_ms": 2000
+      },
+      {
+        "action": "click",
+        "query": "Сгенерировать",
+        "timeout_ms": 2000
+      }
+    ]
+  },
+  "google_flow_image": {
+    "description": "Open Google Flow, create a new project, select Image mode (Nano Banana 3, 0 credits), pick aspect ratio, enter prompt, and tap Generate.",
+    "params": [
+      "prompt",
+      "aspect"
+    ],
+    "steps": [
+      {
+        "action": "open_app",
+        "app": "Google Flow",
+        "wait_ms": 400
+      },
+      {
+        "action": "if_exists_click",
+        "query": "Закрыть",
+        "timeout_ms": 400
+      },
+      {
+        "action": "click",
+        "optional": true,
+        "query": "Новый",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "if_exists_click",
+        "query": "Закрыть",
+        "timeout_ms": 400
+      },
+      {
+        "action": "click",
+        "query": "Создать",
+        "timeout_ms": 2500
+      },
+      {
+        "action": "click",
+        "query": "Изображение",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "click",
+        "query": "Количество копий",
+        "timeout_ms": 1500
+      },
+      {
+        "action": "click",
+        "optional": true,
+        "query": "{aspect}",
+        "timeout_ms": 1000
+      },
+      {
+        "action": "set_text",
+        "query": "",
+        "text": "{prompt}",
+        "timeout_ms": 2000
+      },
+      {
+        "action": "click",
+        "query": "Сгенерировать",
+        "timeout_ms": 2000
+      }
+    ]
+  }
+}

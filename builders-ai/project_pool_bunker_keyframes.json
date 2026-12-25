@@ -1,0 +1,214 @@
+{
+  "project_name": "Secret_Luxury_Bunker_Under_Pool_BeforeAfter",
+  "aspect": "9:16",
+  "resolution": "360p",
+  "target_duration_sec": 120,
+  "work_dir": "/sdcard/Movies/BuildersAI_PoolBunker_BA",
+  "output_video": "/sdcard/Download/BuildersAI_Pool_Bunker_2min_1080p.mp4",
+  "keyframes": [
+    {
+      "id": "kf_00",
+      "ref": null,
+      "prompt": "Photorealistic vertical 9:16 architectural photograph, high-angle view overlooking a sunny green suburban backyard lawn surrounded by wooden privacy fences and lush green trees. Clean untouched bright green grass in the center, clear warm daylight, ultra sharp real camera photo."
+    },
+    {
+      "id": "kf_01",
+      "ref": "kf_00",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, wooden fences, trees, sky, and daylight: a deep four-meter rectangular underground pit is cleanly excavated in the center of the green lawn into dark brown earth, with a compact yellow mini-excavator parked beside the pit edge."
+    },
+    {
+      "id": "kf_02",
+      "ref": "kf_01",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, fences, trees, and daylight: the mini-excavator is gone, and inside the deep rectangular pit a smooth gray concrete floor slab and tall reinforced concrete bunker walls with exposed steel rebar line all four sides neatly."
+    },
+    {
+      "id": "kf_03",
+      "ref": "kf_02",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, fences, trees, and daylight: black waterproof membrane seals the concrete bunker walls, heavy dark steel I-beams span across the bunker roof leaving a large rectangular central skylight opening, and concrete spiral stairs descend into a neat side entrance shaft."
+    },
+    {
+      "id": "kf_04",
+      "ref": "kf_03",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, fences, trees, and daylight: a massive ultra-thick crystal-clear structural glass slab seals the central bunker ceiling forming the transparent floor of an upper swimming pool, framed in brushed stainless steel, with glossy turquoise mosaic tiles lining the upper pool walls."
+    },
+    {
+      "id": "kf_05",
+      "ref": "kf_04",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, fences, trees, and daylight: clean white limestone coping borders the empty turquoise-tiled swimming pool, warm oak wooden patio decking surrounds the pool, and a camouflaged grass-covered hydraulic trapdoor hatch sits flush beside the pool deck."
+    },
+    {
+      "id": "kf_06",
+      "ref": "kf_05",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, wooden patio decking, fences, and trees: the turquoise swimming pool is now completely filled with sparkling crystal-clear water above the transparent glass floor, and modern poolside loungers sit on the warm oak deck in bright golden afternoon sunlight."
+    },
+    {
+      "id": "kf_07",
+      "ref": "kf_06",
+      "prompt": "Edit this exact backyard photograph keeping the identical camera angle, wooden deck, pool, and fences, transforming daylight into deep blue twilight evening: underwater LED lights illuminate the crystal-clear turquoise swimming pool, warm garden path lights glow on the deck, and through the transparent glass pool floor a mysterious warm amber-lit underground bunker room glows softly beneath the water."
+    },
+    {
+      "id": "kf_08",
+      "ref": null,
+      "prompt": "Photorealistic vertical 9:16 architectural interior photograph inside an empty raw gray concrete underground bunker room, low-angle view tilted slightly upward showing bare concrete walls, raw concrete floor, and a massive crystal-clear structural glass swimming pool ceiling directly overhead filled with bright rippling turquoise pool water casting glowing blue caustics on the concrete walls."
+    },
+    {
+      "id": "kf_09",
+      "ref": "kf_08",
+      "prompt": "Edit this exact interior underground bunker photograph keeping the identical camera angle and transparent turquoise swimming pool ceiling overhead: neat wooden wall framing studs, white thermal insulation panels, and recessed warm LED light strip channels are installed along the bare concrete walls while glowing blue pool water ripples overhead."
+    },
+    {
+      "id": "kf_10",
+      "ref": "kf_09",
+      "prompt": "Edit this exact interior underground bunker photograph keeping the identical camera angle and transparent turquoise swimming pool ceiling overhead: vertical warm oak wood slat panels and sleek matte dark charcoal stone cover the walls, a smooth polished dark microcement floor shines below, and hidden warm LED cove lights glow softly beneath the shimmering blue swimming pool water."
+    },
+    {
+      "id": "kf_11",
+      "ref": "kf_10",
+      "prompt": "Edit this exact interior underground bunker photograph keeping the identical camera angle, oak slatted walls, and glowing turquoise swimming pool ceiling overhead: a sleek modern glass-fronted linear fireplace with bright warm golden flames and floating dark walnut wall shelves are built into the center back wall, mixing warm firelight with cool blue water caustics from overhead."
+    },
+    {
+      "id": "kf_12",
+      "ref": "kf_11",
+      "prompt": "Edit this exact interior underground bunker photograph keeping the identical camera angle, fireplace, and glowing turquoise swimming pool ceiling overhead: a plush cream U-shaped modular luxury sofa, round oak coffee table, thick textured wool rug, and soft throw pillows fill the lounge, with a sleek backlit marble kitchenette and espresso bar built neatly along the side wall."
+    },
+    {
+      "id": "kf_13",
+      "ref": "kf_12",
+      "prompt": "Edit this exact interior underground bunker photograph keeping the identical camera angle, furniture, fireplace, and glowing turquoise swimming pool ceiling overhead: a cozy built-in sleeping nook with crisp warm linen bedding, warm brass lamps, lush indoor potted plants, and a sleek wall cinema screen mounted neatly above the fireplace complete the ultra-luxury underground sanctuary."
+    },
+    {
+      "id": "kf_14",
+      "ref": "kf_13",
+      "prompt": "Edit this exact luxury underground bunker interior photograph keeping the identical camera angle and decor, shifting the atmosphere to dramatic cozy night rain: heavy rain droplets splash vivid glowing turquoise ripples across the illuminated swimming pool directly above the glass ceiling, casting mesmerizing dancing blue water caustics across the warm firelit wood walls and plush cream sofa."
+    },
+    {
+      "id": "kf_15",
+      "ref": null,
+      "prompt": "Photorealistic vertical 9:16 night architectural photograph from a rain-glistened backyard wooden deck beside a glowing illuminated turquoise swimming pool in gentle night rain. A camouflaged grass-covered hydraulic trapdoor hatch beside the pool is propped open revealing warm golden light glowing up from underground concrete stairs, and looking down through the crystal-clear glowing blue pool water clearly reveals the cozy warm firelit luxury bunker room beneath the glass floor."
+    },
+    {
+      "id": "kf_16",
+      "ref": "kf_15",
+      "prompt": "Edit this exact night backyard deck photograph keeping the identical camera angle, glowing turquoise swimming pool, and gentle night rain: the camouflaged grass-covered hydraulic trapdoor hatch is now completely closed flush with the patio deck hiding the secret entrance seamlessly, while the glowing blue pool water clearly reveals the warm golden luxury bunker glowing peacefully underneath."
+    },
+    {
+      "id": "kf_17",
+      "ref": "kf_16",
+      "prompt": "Edit this night backyard scene into a dramatic elevated high-angle pullback view of the entire dark suburban yard in peaceful night rain: the illuminated turquoise swimming pool glows like a jewel in the center of the wooden deck while warm golden firelight shines magically upward through the transparent glass pool floor from the secret luxury bunker hidden underneath."
+    }
+  ],
+  "clips": [
+    {
+      "id": 1,
+      "start_kf": "kf_00",
+      "end_kf": "kf_01",
+      "chain_prev": false,
+      "prompt": "Fast photorealistic architectural construction timelapse from the start frame to the end frame, static fixed camera: white layout lines mark the lawn, a compact yellow mini-excavator drives in and rapidly digs the deep rectangular underground pit into brown earth. Natural daylight, crisp digging and soil excavation ASMR."
+    },
+    {
+      "id": 2,
+      "start_kf": "kf_01",
+      "end_kf": "kf_02",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic construction timelapse from start frame to end frame, static fixed camera: excavator leaves, builders pour the gray concrete floor slab, tie steel rebar grids, and raise reinforced concrete bunker walls lining all four sides of the pit. Crisp concrete pouring and metal construction ASMR."
+    },
+    {
+      "id": 3,
+      "start_kf": "kf_02",
+      "end_kf": "kf_03",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic construction timelapse from start frame to end frame, static fixed camera: black waterproof membrane coats the concrete walls, heavy steel I-beams are placed across the ceiling leaving a central rectangular opening, and spiral concrete steps form inside the side shaft. Realistic building ASMR."
+    },
+    {
+      "id": 4,
+      "start_kf": "kf_03",
+      "end_kf": "kf_04",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic construction timelapse from start frame to end frame, static fixed camera: a crane lowers the thick crystal-clear structural glass slab into the bunker ceiling opening, workers seal the stainless steel frame and tile the upper pool walls in glossy turquoise mosaic. Crisp tiling and sealing ASMR."
+    },
+    {
+      "id": 5,
+      "start_kf": "kf_04",
+      "end_kf": "kf_05",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic construction timelapse from start frame to end frame, static fixed camera: white stone coping lines the pool rim, warm oak patio decking builds smoothly across the yard, and the camouflaged grass-covered hydraulic trapdoor hatch installs flush beside the pool. Crisp woodworking ASMR."
+    },
+    {
+      "id": 6,
+      "start_kf": "kf_05",
+      "end_kf": "kf_06",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic timelapse from start frame to end frame, static fixed camera: sparkling crystal-clear turquoise water pours rapidly filling the swimming pool above the transparent glass bunker floor while poolside loungers are placed on the oak deck in golden sunlight. Satisfying rushing water ASMR."
+    },
+    {
+      "id": 7,
+      "start_kf": "kf_06",
+      "end_kf": "kf_07",
+      "chain_prev": true,
+      "prompt": "Smooth photorealistic day-to-dusk transition from start frame to end frame, static fixed camera: golden afternoon fades into deep blue twilight, underwater turquoise pool LEDs and warm deck lights turn on, revealing the glowing golden underground bunker softly through the transparent glass pool floor. Peaceful water ripples."
+    },
+    {
+      "id": 8,
+      "start_kf": "kf_08",
+      "end_kf": "kf_09",
+      "chain_prev": false,
+      "prompt": "Fast photorealistic interior construction timelapse from start frame to end frame, static fixed camera beneath the rippling turquoise glass swimming pool ceiling: builders erect wooden wall studs, fit white thermal insulation panels, and install recessed LED light channels. Crisp drill and woodworking ASMR with muffled water ambience."
+    },
+    {
+      "id": 9,
+      "start_kf": "kf_09",
+      "end_kf": "kf_10",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic interior timelapse from start frame to end frame, static fixed camera beneath the shimmering glass pool ceiling: warm oak slatted wood panels and dark stone cladding cover the walls, dark microcement flooring smooths cleanly, and hidden warm LED cove lights turn on. Crisp finishing ASMR."
+    },
+    {
+      "id": 10,
+      "start_kf": "kf_10",
+      "end_kf": "kf_11",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic interior timelapse from start frame to end frame, static fixed camera beneath the glowing swimming pool ceiling: the modern glass-fronted fireplace and floating walnut shelves assemble on the back wall, then warm golden flames ignite casting cozy firelight against the blue water caustics. Soft fire crackle."
+    },
+    {
+      "id": 11,
+      "start_kf": "kf_11",
+      "end_kf": "kf_12",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic interior timelapse from start frame to end frame, static fixed camera beneath the glowing glass pool ceiling: the plush cream U-shaped luxury sofa, oak coffee table, textured wool rug, pillows, and backlit marble espresso kitchenette appear rapidly into place. Cozy placement ASMR and fire crackle."
+    },
+    {
+      "id": 12,
+      "start_kf": "kf_12",
+      "end_kf": "kf_13",
+      "chain_prev": true,
+      "prompt": "Fast photorealistic interior timelapse from start frame to end frame, static fixed camera beneath the glowing turquoise pool ceiling: the cozy linen sleeping nook, warm brass lamps, lush indoor plants, and sleek wall cinema screen complete the luxury underground sanctuary. Warm cozy fireplace and muffled pool ambience."
+    },
+    {
+      "id": 13,
+      "start_kf": "kf_13",
+      "end_kf": "kf_14",
+      "chain_prev": true,
+      "prompt": "Smooth atmospheric transition from start frame to end frame, static fixed camera inside the finished luxury bunker: evening shifts to cozy night as heavy rain splashes across the glowing turquoise swimming pool above the glass ceiling, sending hypnotic dancing blue water ripples across the warm firelit lounge. Deeply relaxing fire crackle and muffled rain-on-water ASMR."
+    },
+    {
+      "id": 14,
+      "start_kf": "kf_14",
+      "end_kf": "kf_14",
+      "chain_prev": true,
+      "prompt": "Slow hypnotic cinematic showcase inside the cozy firelit luxury underground bunker at night: gentle subtle breathing motion as warm fireplace flames crackle below and glowing turquoise rain ripples dance vividly across the crystal-clear swimming pool glass ceiling overhead. Pure relaxing rain and fire ASMR."
+    },
+    {
+      "id": 15,
+      "start_kf": "kf_15",
+      "end_kf": "kf_16",
+      "chain_prev": false,
+      "prompt": "Smooth photorealistic cinematic shot from start frame to end frame on the rainy night wooden deck: the camouflaged grass-covered hydraulic trapdoor hatch smoothly lowers and seals flush into the deck hiding the secret entrance completely while the glowing turquoise pool reveals the warm golden bunker beneath the glass water. Calm rain and soft hydraulic hum."
+    },
+    {
+      "id": 16,
+      "start_kf": "kf_16",
+      "end_kf": "kf_17",
+      "chain_prev": true,
+      "prompt": "Smooth dramatic cinematic upward pullback from start frame to end frame in peaceful night rain: camera rises above the dark suburban backyard revealing the illuminated turquoise swimming pool glowing like a jewel while warm golden firelight shines magically upward from the secret luxury bunker beneath the pool. Serene rain and water ripples."
+    }
+  ]
+}

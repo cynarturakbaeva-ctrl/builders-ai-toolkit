@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "android-control": {
+      "command": "/data/data/com.termux/files/usr/bin/python3",
+      "args": [
+        "/data/data/com.termux/files/home/android-control-mcp/server.py"
+      ],
+      "env": {
+        "RISH_APPLICATION_ID": "com.termux",
+        "RISH_BIN": "/data/data/com.termux/files/home/rish"
+      }
+    },
+    "youtube": {
+      "command": "/data/data/com.termux/files/usr/bin/python3",
+      "args": [
+        "/data/data/com.termux/files/home/youtube-mcp/server.py"
+      ]
+    }
+  }
+}

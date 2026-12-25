@@ -1,0 +1,33 @@
+# Secrets & Credentials (NEVER commit)
+client_secret*.json
+token.json
+api_key.txt
+pending_auth.json
+.env
+*.key
+*.pem
+*credentials*
+
+# Build artifacts & compiled binaries
+build/
+*.class
+*.dex
+__pycache__/
+*.pyc
+*.pyo
+
+# Media & Runtime State
+*.mp4
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+state.json
+gallery_videos.json
+run_summary.json
+qc_trims.json
+*.log
+.DS_Store

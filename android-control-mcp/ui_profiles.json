@@ -1,0 +1,82 @@
+{
+  "com.android.chrome": {
+    "ntp_search_bar": [
+      330,
+      420
+    ],
+    "top_url_bar": [
+      320,
+      120
+    ],
+    "tabs_button": [
+      598,
+      120
+    ],
+    "menu_button": [
+      672,
+      120
+    ]
+  },
+  "com.google.android.apps.labs.whisk": {
+    "new_project": [
+      578,
+      922
+    ],
+    "create_button": [
+      360,
+      1430
+    ],
+    "image_mode": [
+      150,
+      678
+    ],
+    "video_mode": [
+      318,
+      678
+    ],
+    "prompt_input": [
+      300,
+      780
+    ],
+    "model_settings": [
+      415,
+      915
+    ],
+    "send_generate": [
+      632,
+      915
+    ],
+    "gboard_clipboard_chip": [
+      360,
+      1052
+    ]
+  },
+  "com.google.android.apps.youtube.creator": {
+    "tab_dashboard": [
+      72,
+      1460
+    ],
+    "tab_content": [
+      216,
+      1460
+    ],
+    "tab_analytics": [
+      360,
+      1460
+    ],
+    "tab_community": [
+      504,
+      1460
+    ],
+    "tab_earn": [
+      648,
+      1460
+    ]
+  },
+  "com.whatsapp": {
+    "send_button": [
+      652,
+      1455
+    ]
+  }
+}
