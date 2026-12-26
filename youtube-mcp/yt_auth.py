@@ -387,6 +387,8 @@ def resumable_upload_video(
     privacy_status: str = "private",
     made_for_kids: bool = False,
     notify_subscribers: bool = True,
+    publish_at: Optional[str] = None,
+    default_language: Optional[str] = None,
 ) -> Dict[str, Any]:
     if not os.path.isfile(file_path):
         raise FileNotFoundError(f"Видео файл табылмады: {file_path}")
@@ -395,17 +397,24 @@ def resumable_upload_video(
         raise RuntimeError("Видео жүктеу үшін OAuth қажет.")
 
     file_size = os.path.getsize(file_path)
-    metadata = {
+    metadata: Dict[str, Any] = {
         "snippet": {
             "title": title[:100],
             "description": description,
             "categoryId": str(category_id or "28"),
         },
         "status": {
-            "privacyStatus": privacy_status,
+            "privacyStatus": "private" if publish_at else privacy_status,
             "selfDeclaredMadeForKids": bool(made_for_kids),
+            "embeddable": True,
+            "publicStatsViewable": True,
         },
     }
+    if publish_at:
+        metadata["status"]["publishAt"] = publish_at
+    if default_language:
+        metadata["snippet"]["defaultLanguage"] = default_language
+        metadata["snippet"]["defaultAudioLanguage"] = default_language
     if tags:
         metadata["snippet"]["tags"] = [str(t).strip() for t in tags if str(t).strip()]
 

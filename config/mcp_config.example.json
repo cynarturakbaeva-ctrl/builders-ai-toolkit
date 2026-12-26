@@ -15,6 +15,12 @@
       "args": [
         "/data/data/com.termux/files/home/youtube-mcp/server.py"
       ]
+    },
+    "meta-social": {
+      "command": "/data/data/com.termux/files/usr/bin/python3",
+      "args": [
+        "/data/data/com.termux/files/home/meta-social-mcp/server.py"
+      ]
     }
   }
 }
