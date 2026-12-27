@@ -8,10 +8,10 @@
 
 | Деңгей | Құрал | Не үшін қолданылады | Жылдамдығы |
 |---|---|---|---|
-| **0. API (Экрансыз)** | `youtube-mcp/` | YouTube статистика, Analytics (retention/трафик), пікірлер, SEO, видео жүктеу | ~0.5 сек |
-| **1. Chrome DOM (CDP)** | `android-control-mcp/chrome_cdp.py` | Барлық веб-сайттар: Google Flow Web, Gemini Neon, Google Cloud, YouTube Studio Web (**барлық Google аккаунттары дайын!**) | ~30–50 мс |
-| **2. Native Android UI** | `android-control-mcp/UiDaemon.java` + `server.py` | Native қосымшалар (WhatsApp, Telegram, т.б.): мәтінмен басу, теру, playbook | ~15–50 мс |
-| **3. Автономды AI Конвейер** | `builders-ai/flow_before_after.py` + `pro_montage.py` + `gemini_cloud_montage.py` | **0 LLM лимитпен** 18 тегін сурет + 16 360p клип + QC коллаж + бұлтта 1080p Pro монтаж | ~30 мин / 2 мин видео |
+| **0. API (Экрансыз)** | `youtube-mcp/`, `meta-social-mcp/`, `messenger-hub/` | YouTube статистика/Analytics/жүктеу, Threads/Instagram пост/іздеу, 24/7 WhatsApp + Telegram хат алмасу | ~0.5 сек |
+| **1. Chrome DOM (CDP)** | `android-control-mcp/chrome_cdp.py` | Барлық веб-сайттар: Google Flow Web, Google Cloud, YouTube Studio Web (**барлық Google аккаунттары дайын!**) | ~30–50 мс |
+| **2. Native Android UI** | `android-control-mcp/UiDaemon.java` + `server.py` | Native қосымшалар (WhatsApp Document, Telegram, т.б.): мәтінмен басу, теру, playbook | ~15–50 мс |
+| **3. Автономды AI Конвейер** | `builders-ai/flow_before_after.py` + `flow_upscale_all_720p.py` + `render_viral_shorts.py` + `find_ai_leads.py` | **0 LLM лимитпен** тегін суреттер + 3–15с клиптер + AI 720p upscale + кадр-бұғатталған 2K `libx264` монтаж + клиент радары | ~20–30 мин |
 
 ---
 
@@ -75,27 +75,21 @@ bash android-control-mcp/build_dex.sh
    ```bash
    python3 -u builders-ai/flow_before_after.py builders-ai/project_pool_bunker_keyframes.json --stage videos --from 1 --to 16
    ```
-5. **3-кезең — 64 кадрлық QC тексеру (міндетті!):**
+5. **3-кезең — Google Flow AI `720p Upscaled` жүктеу:**
    ```bash
-   python3 -u builders-ai/pro_montage.py builders-ai/project_pool_bunker_keyframes.json qc
+   python3 -u builders-ai/flow_upscale_all_720p.py
    ```
-   > `qc_collage.jpg` файлын қараңыз: егер 1–2 клипте абсурд/артефакт болса, `state.json`-нан сол клип ID-ін өшіріп, `--from N --to N` арқылы тек соны қайта жасаңыз!
-6. **4-кезең — 1080p Pro Монтаж (2 нұсқа):**
-   - **А) Бұлтта `Gemini Neon Task` арқылы (ұсынылады — телефон қызбайды, сапасы жоғары!):**
-     Клиптерді `clips_16.zip` (~8 МБ) етіп жинап, Chrome-да `gemini.google.com` ашып:
-     ```bash
-     python3 -u builders-ai/gemini_cloud_montage.py /sdcard/Movies/BuildersAI_PoolBunker_BA/clips_16.zip \
-       --out /sdcard/Download/BuildersAI_Pool_Bunker_2min_1080p.mp4
-     ```
-   - **Б) Жергілікті телефонда FFmpeg арқылы:**
-     ```bash
-     python3 -u builders-ai/pro_montage.py builders-ai/project_pool_bunker_keyframes.json render
-     ```
+   > Әр клип `4.5–6.2 Mbps` 720p AI супер-разрешение сапасына көтеріледі (кредит қорын ескеріңіз: Omni 1.2 Flash-та 5 кредит алуы мүмкін).
+6. **4-кезең — Кадр-бұғатталған 2K `libx264` рендер + визуалды таймлайн QC (`hqdn3d`-сіз, `xfade`-сіз!):**
+   ```bash
+   python3 -u builders-ai/render_viral_shorts.py
+   ```
+   > Скрипт `assert abs(v_dur - a_dur) < 0.15` тексерісін және `verify_timeline.jpg` коллажын автоматты жасайды. Егер 1–2 клипте брак көрінсе, `state.json`-нан сол клип ID-ін өшіріп, `--from N --to N` арқылы тек соны қайта жасаңыз.
 7. **5-кезең — Галереяға шығару:**
    ```bash
-   cp /sdcard/Download/BuildersAI_Pool_Bunker_2min_1080p.mp4 /sdcard/DCIM/
-   termux-media-scan /sdcard/DCIM/BuildersAI_Pool_Bunker_2min_1080p.mp4
-   adb shell content call --uri content://media --method scan_file --arg /storage/emulated/0/DCIM/BuildersAI_Pool_Bunker_2min_1080p.mp4
+   cp /sdcard/Download/BuildersAI_Pool_Bunker_Shorts_2K.mp4 /sdcard/DCIM/
+   termux-media-scan /sdcard/DCIM/BuildersAI_Pool_Bunker_Shorts_2K.mp4
+   adb shell content call --uri content://media --method scan_file --arg /storage/emulated/0/DCIM/BuildersAI_Pool_Bunker_Shorts_2K.mp4
    ```
 8. **Экранды қалыпқа келтіру:**
    ```bash
@@ -104,7 +98,7 @@ bash android-control-mcp/build_dex.sh
 
 ---
 
-## 3. ⚠️ ЖІБЕРМЕУ КЕРЕК 19 НАҚТЫ ҚАТЕ (Тәжірибеден алынған!)
+## 3. ⚠️ ЖІБЕРМЕУ КЕРЕК 28 НАҚТЫ ҚАТЕ (Тәжірибеден алынған!)
 
 ### 🎬 А. AI Видео және Промпт қателері (абсурдты 0-ге түсіру)
 
@@ -114,7 +108,7 @@ bash android-control-mcp/build_dex.sh
 
 2. **❌ Google Flow-дың «Увеличить длину» (Extend) функциясын қолдану**
    - *Не болады:* 2–3 созудан кейін сапа бұлыңғырланып, түстер мен құрылыс геометриясы «еріп» кетеді.
-   - *✅ Дұрыс:* Әр 8 секундты бөлек **`Frames (Start → End)`** клипімен жасап, FFmpeg-пен `0.08с xfade` арқылы біріктіру.
+   - *✅ Дұрыс:* Әр сахнаны бөлек **`Frames (Start → End)`** клипімен жасап, FFmpeg-те кадр-бұғатталған `concat` (Annex-B MPEG-TS / бірдей `timescale`) арқылы біріктіру (`xfade` қолданбаңыз!).
 
 3. **❌ Тек мәтінмен немесе тек `Start` суретімен таймлапс жасау**
    - *Не болады:* Камера баяу ауытқып кетеді, ал соңғы кадр келесі этаппен сәйкес келмейді; абсурд кадрлар көбейеді.
@@ -132,9 +126,9 @@ bash android-control-mcp/build_dex.sh
    - *Не болады:* `Start` пен `End` суреттері визуалды өзгерісті өзі көрсетіп тұр; тым ұзын промпт AI-ды шатастырып, артық заттар ойдан қостырады.
    - *✅ Дұрыс:* 1–2 қысқа, нақты сөйлем: тек **қозғалыс түрі + табиғи ASMR дыбысы** (мысалы: *«Steady architectural construction timelapse from start frame to end frame: concrete smoothly fills the pit walls, no teleporting objects, natural daylight, realistic construction ASMR.»*).
 
-7. **❌ `qc_collage.jpg` тексермей бірден финал монтаж жасау**
-   - *Не болады:* 1 ғана брак клип бүкіл 2 минуттық видеоның басын немесе ортасын бұзады (мысалы, `Clip 01` қате суретпен кеткенін тек `qc_collage.jpg` арқылы 1 секундта ұстадық!).
-   - *✅ Дұрыс:* Монтаж алдында міндетті түрде `pro_montage.py ... qc` іске қосып, 64 кадрды 1 көзбен тексеріңіз.
+7. **❌ Визуалды коллаж тексермей бірден жариялау немесе клиентке жіберу**
+   - *Не болады:* 1 ғана брак немесе ауысып кеткен клип бүкіл видеоны бұзады (мысалы, қате жүктелген `Clip 01` немесе ескі кадрды тек визуалды коллаж арқылы 1 секундта ұстауға болады).
+   - *✅ Дұрыс:* Монтаж алдында және кейін міндетті түрде барлық сахнаның коллажын (`verify_timeline.jpg`) тексеріп, дыбысын басынан аяғына тыңдаңыз.
 
 ---
 
@@ -184,9 +178,9 @@ bash android-control-mcp/build_dex.sh
     - *Не болады:* `/tmp/` `Permission denied` береді; FFmpeg 9.x-та `-sseof -0.06` бос кадр шығарады (exit code 8).
     - *✅ Дұрыс:* Тек `$TMPDIR` немесе `/sdcard/Movies/...` қолданыңыз; соңғы кадр үшін `-sseof -0.6` (`-vsync 0`-сіз).
 
-18. **❌ Әлсіз телефонда ауыр 1080p рендер жасау немесе видеоны MediaStore-сыз Галереядан іздеу**
-    - *Не болады:* Телефон қызып баяулайды, ал Python жазған MP4 файл Галереяда көрінбейді.
-    - *✅ Дұрыс:* `clips_16.zip` (~8 МБ) архивін **`Gemini Neon Task`** бұлтына жіберіп Google серверінде рендерлетіңіз; жүктеген соң `termux-media-scan` + `content call --uri content://media --method scan_file` шақырыңыз.
+18. **❌ Үлкен видеоны Gemini Web-ке жүктеуге тырысу немесе видеоны MediaStore-сыз Галереядан іздеу**
+    - *Не болады:* Gemini Web мобильді файл таңдау/көлем шектеуіне және sandbox тайм-аутына тіреледі; ал Python жазған MP4 файл MediaStore сканерленбесе Галереяда көрінбейді.
+    - *✅ Дұрыс:* Рендерді жергілікті Termux FFmpeg-те сегмент-сегментпен **`libx264 -preset superfast -crf 19 -g 48`** арқылы жасаңыз (RAM-қауіпсіз, толық бақылау); дайын болғанда `termux-media-scan` + `content call --uri content://media --method scan_file` шақырыңыз.
 
 19. **❌ Google Cloud OAuth-та `Test users` қоспау немесе GitHub-қа құпия кілт жіберіп алу**
     - *Не болады:* `Test users` болмаса Google `Error 403: access_denied` деп блоктайды; ал `client_secret.json` / `token.json` GitHub-қа түссе аккаунт қауіпке ұшырайды.
@@ -219,21 +213,20 @@ bash android-control-mcp/build_dex.sh
 2. **Видеолар (`Start = kf_k`, `End = kf_{k+1}`, `Omni 1.2 Flash 360p`):**
    - Қысқа, нақты қозғалыс промпты (1–2 сөйлем, `"tripod"` сөзінсіз, жаңа объект қоспай):
      > *"Steady photorealistic architectural timelapse smoothly transitioning from the start frame to the end frame, static fixed camera, no morphing or teleporting objects, natural lighting, crisp [дыбыс түрі] ASMR."*
-3. **Монтаж (`Gemini Neon Task` немесе `pro_montage.py`):**
-   - Бір камерадағы жалғасқан кесіктерде: `0.167с` басқы кадрды қиып + `0.083с` `xfade=fade` (қатып қалу = 0!).
-   - Ракурс ауысқанда: `0.292с` `xfade=fade`.
-   - 360p → 1080p: `Lanczos` + `hqdn3d=1.5:1.5:4:4` + `unsharp=5:5:0.75:5:5:0.0` + 2-pass `-14 LUFS` дыбыс.
+3. **Монтаж (`render_viral_shorts.py` / жергілікті FFmpeg `libx264`):**
+   - **Ешқашан `xfade` және `hqdn3d` қолданбаңыз!** Әр клипті жеке-жеке кадр-бұғаттап (`trim` + `atrim` + бірдей `fps=24` / `timescale`), **Annex-B MPEG-TS (`-bsf:v h264_mp4toannexb -f mpegts`)** немесе `-video_track_timescale 30000` арқылы `-f concat -c:v copy` етіп қосыңыз.
+   - 720p → 2K (`1440×2560` немесе `2560×1440`): таза 2× `Lanczos` + жеңіл `unsharp=3:3:0.35:3:3:0.0` + `libx264 -preset superfast -crf 19 -g 48` + `-14/-15 LUFS` дыбыс.
 
 
 ---
 
 ## 6. 2K VP9 сапасы, Тегін 720p AI Upscale және Meta Social MCP (v2.0 жаңарту)
 
-### 20. Google Flow-да 720p сапаны 3 есе арзан (ТЕГІН!) алу тәсілі
+### 20. Google Flow-да 720p сапаны 3 есе арзан алу тәсілі (AI Super-Resolution)
 - **Қате:** Генерацияны бірден `720p` режимінде жасау (`24 кредит/клип` — 3 есе қымбат) немесе 360p превьюді (`=mm,18,15`, `476 kbps`) FFmpeg-пен ғана үлкейту (пикселдену мен бұлдырлық қалады).
 - **Шешімі (`flow_upscale_all_720p.py`):**
   1. Клиптерді `360p` (`8 кредит/клип`) режимінде жасатыңыз.
-  2. Әр клипте `More options → Download media → 720p Upscaled` батырмасын басу **ТЕГІН (`0 кредит`)** және Google-дың нақты **AI Video Super-Resolution** моделін іске қосып, `720×1280` / **`4.5–6.2 Mbps`** (10 есе жоғары битрейт, анық текстура!) MP4 жүктейді.
+  2. Сәтті шыққан клиптерді ғана `More options → Download media → 720p Upscaled` арқылы жүктеңіз — Google-дың нақты **AI Video Super-Resolution** моделі `720×1280` / **`4.5–6.2 Mbps`** (10 есе жоғары битрейт, анық текстура!) MP4 береді. *(Ескерту: кейбір Veo клиптерінде 0 кредит, ал Omni 1.2 Flash-та 5 кредит алуы мүмкін — бәрібір бірден 720p генерациялаудан әлдеқайда үнемді.)*
   3. Келесі күні `/asb/...` токендері жаңарғандықтан, алдымен галерея URL тізімін жаңартып барып апскейл жасаңыз.
 
 ### 21. YouTube Shorts-та VP9 кодегін мәжбүрлеп қосу (2K трюгі) + `xfade` EOF-қатесі
