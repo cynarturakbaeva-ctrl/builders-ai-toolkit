@@ -21,6 +21,9 @@
       "args": [
         "/data/data/com.termux/files/home/meta-social-mcp/server.py"
       ]
+    },
+    "messenger-hub": {
+      "serverUrl": "https://YOUR_RAILWAY_APP.up.railway.app/mcp?token=YOUR_HUB_TOKEN"
     }
   }
 }

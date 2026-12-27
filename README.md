@@ -2,7 +2,7 @@
 
 Не-root Android (Termux + Shizuku + Wireless ADB) құрылғысында AI видеоларды автоматты жасау, телефон экраны мен Chrome браузерін DOM арқылы басқару және YouTube каналын тікелей API арқылы жүргізуге арналған толық құралдар жиынтығы.
 
-> 📘 **Толық нұсқаулық және 19 нақты «не істемеу керек» ережесі:** [**GUIDE.md**](./GUIDE.md) (орнату, видео өндіру циклі, ақауларды шешу кестесі, абсурдсыз промпт шаблоны).
+> 📘 **Толық нұсқаулық және 28 нақты «не істемеу керек» ережесі:** [**GUIDE.md**](./GUIDE.md) (орнату, видео өндіру циклі, ақауларды шешу кестесі, абсурдсыз промпт шаблоны, 2K libx264 + RNNoise студиялық дыбыс конвейері).
 
 ## Құрылымы
 
@@ -11,8 +11,8 @@
 | [`android-control-mcp/`](./android-control-mcp/) | **Android Control v3.0 MCP сервері** + **`UiDaemon.java`** (тұрақты `UiAutomation` TCP сервері `127.0.0.1:18766`, ~15 мс рефлекстер, қазақ/кириллица fuzzy matching, `playbooks.json`) + **`chrome_cdp.py`** (Android Chrome DevTools Protocol `127.0.0.1:9222` DOM контроллері) |
 | [`youtube-mcp/`](./youtube-mcp/) | **YouTube MCP сервері** (13 құрал, сыртқы пакетсіз, тек `requests`): YouTube Data API v3 + YouTube Analytics API v2 (статистика, удержание/retention, трафик, пікірлер, 4MB chunked видео жүктеу + **`publish_at` таймермен жоспарлау**, SEO өңдеу, OAuth 2.0 PKCE) |
 | [`meta-social-mcp/`](./meta-social-mcp/) | **Threads + Instagram MCP сервері** (19 құрал): ресми Threads API v1.0 (мәтін/сурет/видео/тізбек пост, жауаптар, статистика, кілт сөзбен клиент іздеу + Chrome CDP веб-іздеу) + Instagram Login API v22.0 (Reels/фото авто-жүктеу, 1080p FFmpeg дайындау, комментарий/DM оқу және жауап беру, статистика) |
-| [`builders-ai/`](./builders-ai/) | **Автономды AI видео конвейері (0 LLM лимит):** <br>1. `flow_before_after.py` — Google Flow Web-те Chrome CDP арқылы тегін `Nano Banana 3` ДО → ПОСЛЕ суреттерін (`0 кредит`) + `Start → End` 360p видеоларын генерациялау;<br>2. `flow_upscale_all_720p.py` — Google Flow-дың **ТЕГІН (`0 кредит`) `Download media → 720p Upscaled`** AI супер-разрешение арқылы 16 клипті 4.5–6.2 Mbps 720p сапаға көтеріп жүктеу;<br>3. `render_viral_shorts.py` — 50 секундтық вирустық **2K (`1440×2560` VP9-ready)** Shorts рендері (кадр-бұғатталған `concat`, `0:00–0:02` payoff hook, динамикалық таймлапс, `-14 LUFS` дыбыс, визуалды таймлайн тексерісі);<br>4. `pro_montage.py`, `gemini_cloud_montage.py`, `project_pool_bunker_keyframes.json` — қосымша QC, 2-мин монтаж және сценарий үлгісі |
-| [`config/mcp_config.example.json`](./config/mcp_config.example.json) | Antigravity CLI (`~/.gemini/config/mcp_config.json`) конфигурация үлгісі |
+| [`builders-ai/`](./builders-ai/) | **Автономды AI видео конвейері және клиент радары (0 LLM лимит):** <br>1. `flow_before_after.py` — Google Flow Web-те Chrome CDP арқылы тегін `Nano Banana 3` ДО → ПОСЛЕ суреттерін (`0 кредит`), `9:16` / `16:9` коллаждарын және `Start → End` (немесе тек `Start`) **3–15 сек** (`Omni 1.2 Flash` `Length` слайдері + 45-қадамды актив пикері) видеоларын генерациялау;<br>2. `flow_upscale_all_720p.py` — Google Flow-дың `Download media → 720p Upscaled` AI супер-разрешение арқылы клиптерді 4.5–6.2 Mbps 720p сапаға көтеріп жүктеу;<br>3. `render_viral_shorts.py` & `render_2k_sharp.py` — **2K (`1440×2560` / `2560×1440` VP9-ready)** шебер рендерлері (кадр-бұғатталған `concat`, `0:00–0:02` payoff hook, динамикалық таймлапс, `-14 LUFS` дыбыс, визуалды таймлайн тексерісі);<br>4. `find_ai_leads.py` — AI-видео, фото жандандыру, Reels/Shorts және Telegram-бот тапсырыстарын **Telegram (17 арна) + Kwork + Habr Freelance + FL.ru** бойынша ~5 секундта параллель іздейтін клиент радары;<br>5. `pro_montage.py`, `gemini_cloud_montage.py`, `project_pool_bunker_keyframes.json` — қосымша QC, 2-мин монтаж және сценарий үлгісі |
+| [`config/mcp_config.example.json`](./config/mcp_config.example.json) | Antigravity CLI (`~/.gemini/config/mcp_config.json`) конфигурация үлгісі (`android-control`, `youtube`, `meta-social`, `messenger-hub`) |
 
 ---
 

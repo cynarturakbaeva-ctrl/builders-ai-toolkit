@@ -245,7 +245,7 @@ async def pick_asset_by_url(cdp: chrome_cdp.CDPSession, target_url: str) -> Dict
         """
     )
     await asyncio.sleep(0.25)
-    for scroll_try in range(12):
+    for scroll_try in range(45):
         xy = await cdp.eval_js(
             f"""
             (() => {{
@@ -257,7 +257,7 @@ async def pick_asset_by_url(cdp: chrome_cdp.CDPSession, target_url: str) -> Dict
               hit.scrollIntoView({{block: 'center'}});
               const target = hit.closest('button,[role="button"],[role="option"],.asset-list-item,li,a') || hit;
               const r = target.getBoundingClientRect();
-              if (r.width < 10 || r.height < 10 || r.top < 80 || r.top > 630) return null;
+              if (r.width < 10 || r.height < 10 || r.top < 30 || r.top > 780) return null;
               return {{x: r.left + r.width/2, y: r.top + r.height/2, w: Math.round(r.width), h: Math.round(r.height)}};
             }})()
             """
@@ -273,13 +273,13 @@ async def pick_asset_by_url(cdp: chrome_cdp.CDPSession, target_url: str) -> Dict
               const vps = Array.from(document.querySelectorAll('cdk-virtual-scroll-viewport'));
               const vp = vps.find(v => v.querySelector('.asset-thumbnail')) || vps[vps.length - 1];
               if (vp) {
-                vp.scrollTop += 320;
+                vp.scrollTop += 220;
                 vp.dispatchEvent(new Event('scroll', {bubbles: true}));
               }
             })()
             """
         )
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.25)
     return {"ok": False, "reason": "asset_not_found_in_picker", "key": key[-30:]}
 
 
@@ -306,19 +306,37 @@ async def ensure_image_mode(cdp: chrome_cdp.CDPSession, aspect: str = "9:16") ->
     await asyncio.sleep(0.35)
 
 
-async def ensure_video_frames_mode(cdp: chrome_cdp.CDPSession, resolution: str = "360p", aspect: str = "9:16") -> None:
+async def ensure_video_frames_mode(cdp: chrome_cdp.CDPSession, resolution: str = "360p", aspect: str = "9:16", duration_sec: int = 8) -> None:
     trig = await cdp.eval_js("document.querySelector('button[aria-label=\"Settings trigger\"]')?.innerText.replace(/\\s+/g,' ').trim() || ''")
     want_icon = "crop_9_16" if aspect == "9:16" else "crop_16_9"
+    want_dur = f"{duration_sec}s"
     has_frames_bar = await cdp.eval_js(
         "!!document.querySelector('button[aria-label=\"Swap first and last frames\"]')"
     )
-    if "Video" in (trig or "") and resolution in (trig or "") and want_icon in (trig or "") and "x1" in (trig or "") and has_frames_bar:
+    if "Video" in (trig or "") and resolution in (trig or "") and want_dur in (trig or "") and want_icon in (trig or "") and "x1" in (trig or "") and has_frames_bar:
         return
     await trusted_click_selector(cdp, 'button[aria-label="Settings trigger"]')
     await asyncio.sleep(0.45)
     for lbl in ("videocam Video", "crop_free Frames", f"{want_icon} {aspect}", resolution, "x1"):
         await trusted_click_button_text(cdp, lbl)
         await asyncio.sleep(0.25)
+    # Set Length range slider (Flow Omni 1.2 Flash: min=0 -> 3s, step=1 -> val = duration_sec - 3, max=12 -> 15s)
+    await cdp.eval_js(
+        f"""
+        (() => {{
+          const rng = document.querySelector('input[type="range"][aria-label="Length"]') || document.querySelector('input[type="range"]');
+          if (!rng) return false;
+          const mn = Number(rng.min || 0), mx = Number(rng.max || 12);
+          const targetIdx = Math.max(mn, Math.min(mx, {int(duration_sec)} - 3));
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          setter.call(rng, String(targetIdx));
+          rng.dispatchEvent(new Event('input', {{bubbles: true}}));
+          rng.dispatchEvent(new Event('change', {{bubbles: true}}));
+          return rng.value;
+        }})()
+        """
+    )
+    await asyncio.sleep(0.3)
     await trusted_click_selector(cdp, 'button[aria-label="Settings trigger"]')
     await asyncio.sleep(0.35)
 
@@ -365,9 +383,10 @@ async def download_url_from_browser(cdp: chrome_cdp.CDPSession, src: str, out_pa
 def build_kf_collage(plan: Dict[str, Any], state: Dict[str, Any]) -> str:
     work_dir = plan["work_dir"]
     kfs = plan["keyframes"]
-    cols = 6
+    aspect = plan.get("aspect", "9:16")
+    cols = 4 if aspect == "16:9" else 6
     rows = (len(kfs) + cols - 1) // cols
-    tw, th, hh = 150, 266, 22
+    tw, th, hh = (240, 135, 22) if aspect == "16:9" else (150, 266, 22)
     canvas = Image.new("RGB", (cols * tw, rows * (th + hh)), (18, 18, 22))
     draw = ImageDraw.Draw(canvas)
     for idx, kf in enumerate(kfs):
@@ -512,6 +531,7 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
     state = load_state(state_path)
     aspect = plan.get("aspect", "9:16")
     res = plan.get("resolution", "360p")
+    dur_sec = int(plan.get("duration_sec", 8))
 
     for clip in plan["clips"]:
         cid = int(clip["id"])
@@ -523,9 +543,10 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
             continue
 
         start_url = (state["keyframes"].get(clip["start_kf"]) or {}).get("url")
-        end_url = (state["keyframes"].get(clip["end_kf"]) or {}).get("url")
-        if not start_url or not end_url:
-            raise RuntimeError(f"Clip {cid:02d} missing keyframe URLs: start={clip['start_kf']} end={clip['end_kf']}")
+        end_kf_id = clip.get("end_kf")
+        end_url = (state["keyframes"].get(end_kf_id) or {}).get("url") if end_kf_id else None
+        if not start_url or (end_kf_id and not end_url):
+            raise RuntimeError(f"Clip {cid:02d} missing keyframe URLs: start={clip['start_kf']} end={end_kf_id}")
 
         last_err = None
         for attempt in (1, 2, 3):
@@ -534,7 +555,7 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
                 log(f"=== Clip {cid:02d} (attempt {attempt}) [{clip['start_kf']} -> {clip['end_kf']}] ===")
                 await cdp.eval_js('document.querySelector(\'button[aria-label="Close"]\')?.click()')
                 await asyncio.sleep(0.25)
-                await ensure_video_frames_mode(cdp, resolution=res, aspect=aspect)
+                await ensure_video_frames_mode(cdp, resolution=res, aspect=aspect, duration_sec=dur_sec)
                 await clear_attached_chips(cdp)
                 await asyncio.sleep(0.3)
 
@@ -545,7 +566,7 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
                     or []
                 )
                 before_fails = int(
-                    await cdp.eval_js("(document.body.innerText.match(/Sorry, this video failed/g) || []).length") or 0
+                    await cdp.eval_js("(document.body.innerText.match(/Sorry, this video failed|Audio generation failed/g) || []).length") or 0
                 )
 
                 r_st = await trusted_click_button_text(cdp, "Start")
@@ -557,16 +578,17 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
                     raise RuntimeError(f"Start frame pick failed: {pk_st}")
                 await asyncio.sleep(0.35)
 
-                r_en = await trusted_click_button_text(cdp, "End")
-                await asyncio.sleep(0.7)
-                pk_en = await pick_asset_by_url(cdp, end_url)
-                log(f"  End ({clip['end_kf']}): btn={r_en.get('ok')} pick={pk_en.get('ok')}")
-                if not pk_en.get("ok"):
-                    await cdp.eval_js(chrome_cdp.make_click_js('[aria-label="Close"]'))
-                    raise RuntimeError(f"End frame pick failed: {pk_en}")
-                await asyncio.sleep(0.35)
+                if end_url:
+                    r_en = await trusted_click_button_text(cdp, "End")
+                    await asyncio.sleep(0.7)
+                    pk_en = await pick_asset_by_url(cdp, end_url)
+                    log(f"  End ({end_kf_id}): btn={r_en.get('ok')} pick={pk_en.get('ok')}")
+                    if not pk_en.get("ok"):
+                        await cdp.eval_js(chrome_cdp.make_click_js('[aria-label="Close"]'))
+                        raise RuntimeError(f"End frame pick failed: {pk_en}")
+                    await asyncio.sleep(0.35)
 
-                await ensure_video_frames_mode(cdp, resolution=res, aspect=aspect)
+                await ensure_video_frames_mode(cdp, resolution=res, aspect=aspect, duration_sec=dur_sec)
 
                 pr = await set_prompt_trusted(cdp, clip["prompt"])
                 log(f"  Prompt len={pr.get('len')}")
@@ -589,10 +611,10 @@ async def run_videos_stage(plan: Dict[str, Any], state_path: str, tab_idx: int, 
                         log(f"  ✅ Clip {cid:02d} READY in {int(time.monotonic()-poll0)}s!")
                         break
                     fails = int(
-                        await cdp.eval_js("(document.body.innerText.match(/Sorry, this video failed/g) || []).length") or 0
+                        await cdp.eval_js("(document.body.innerText.match(/Sorry, this video failed|Audio generation failed/g) || []).length") or 0
                     )
                     if fails > before_fails:
-                        raise RuntimeError("Flow returned 'Sorry, this video failed to generate' (refunded)")
+                        raise RuntimeError("Flow returned generation failed (refunded)")
                     el = time.monotonic() - poll0
                     if el - last_tick >= 15.0:
                         last_tick = el
