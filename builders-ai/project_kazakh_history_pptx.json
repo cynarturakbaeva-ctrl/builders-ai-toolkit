@@ -1,0 +1,39 @@
+{
+  "title": "Qazaq Handygy Morph PowerPoint (8 Artworks)",
+  "aspect": "16:9",
+  "work_dir": "/sdcard/Movies/MorphPPTX_KazakhHistory",
+  "keyframes": [
+    {
+      "id": "kf_batyr",
+      "prompt": "Dramatic heroic waist-up historical portrait of a noble 15th-century Kazakh batyr warrior wearing ornate dark steel armor, traditional fur-trimmed pointed helmet, golden nomadic belt, pointing proudly forward with dignified expression, epic painterly cinematic illustration lighting, isolated completely on a pure flat solid bright neon chroma green background (#00FF00), zero scenery, zero shadows on background, clean sharp silhouette edges, 16:9"
+    },
+    {
+      "id": "kf_batyr2",
+      "prompt": "Regal heroic waist-up historical portrait of a wise 18th-century Kazakh Khan leader (Abylai Khan style) wearing ornate crimson and gold embroidered traditional royal chapan robe over light steel chainmail, fur-trimmed pointed khan headdress, dignified commanding gaze, dramatic museum painting lighting, isolated completely on a pure flat solid bright neon chroma green background (#00FF00), zero scenery, zero shadows on background, clean sharp silhouette edges, 16:9"
+    },
+    {
+      "id": "kf_eagle_real",
+      "prompt": "Majestic photorealistic Kazakh golden eagle soaring in mid-flight with wide outstretched detailed dark-brown and golden wings, sharp dignified head turned slightly right, dynamic cinematic lighting, isolated completely on a pure flat solid bright neon chroma green background (#00FF00), zero clouds, zero sky, zero shadows on background, razor-sharp feather edges, 16:9"
+    },
+    {
+      "id": "kf_map3d",
+      "prompt": "Stunning stylized 3D isometric illustrated historical map of Kazakhstan floating on warm aged antique cream parchment background, snow-capped Tien Shan mountains in southeast, turquoise Lake Balkhash and Caspian Sea, miniature 3D golden mausoleum of Khoja Ahmed Yasawi in Turkestan, Silk Road camel caravan and white nomadic yurts on golden steppe, clean top-down isometric tilt-shift diorama style, rich warm gold crimson and turquoise palette, zero text, zero labels, 16:9"
+    },
+    {
+      "id": "kf_finale_painting",
+      "prompt": "Breathtaking museum-grade cinematic oil painting of heroic Kazakh horse riders with waving turquoise and gold banners galloping across the sunlit Great Steppe at golden sunrise, a majestic golden eagle soaring overhead against dramatic warm clouds, red steppe poppies in foreground, rich painterly brushwork, masterpiece historical fine art, zero text, 16:9"
+    },
+    {
+      "id": "kf_museum_wall",
+      "prompt": "Clean symmetrical eye-level interior photograph of a refined historical museum hall wall with warm dark walnut wood wainscoting on lower half and cream plaster upper wall, featuring a prominent ornate antique golden rectangular picture frame centered on the upper-middle wall with a plain flat dark inner canvas, flanked by two small vintage sepia framed historical photos on the left, soft warm museum gallery spotlighting, zero people, zero text, 16:9"
+    },
+    {
+      "id": "kf_khan",
+      "prompt": "Dignified museum-quality black-and-white monochrome vintage studio portrait of a wise Kazakh Khan elder seated calmly in an ornate embroidered traditional chapan robe and fur-trimmed khan borik hat, warm dignified smile looking toward viewer, crisp lighting, isolated completely on a pure flat solid bright neon chroma green background (#00FF00), zero scenery, zero background objects, clean sharp silhouette edges, 16:9"
+    },
+    {
+      "id": "kf_paper_tex",
+      "prompt": "Flat top-down overhead macro scan of a blank authentic antique 19th-century cream newspaper parchment sheet, subtle realistic horizontal and vertical paper fold creases, delicate organic aging fibers, light warm sepia edge patina and gentle paper texture, completely empty blank surface with zero text, zero letters, zero drawings, evenly lit studio scan, 16:9"
+    }
+  ]
+}

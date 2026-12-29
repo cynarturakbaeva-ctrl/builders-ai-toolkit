@@ -11,7 +11,7 @@
 | **0. API (Экрансыз)** | `youtube-mcp/`, `meta-social-mcp/`, `messenger-hub/` | YouTube статистика/Analytics/жүктеу, Threads/Instagram пост/іздеу, 24/7 WhatsApp + Telegram хат алмасу | ~0.5 сек |
 | **1. Chrome DOM (CDP)** | `android-control-mcp/chrome_cdp.py` | Барлық веб-сайттар: Google Flow Web, Google Cloud, YouTube Studio Web (**барлық Google аккаунттары дайын!**) | ~30–50 мс |
 | **2. Native Android UI** | `android-control-mcp/UiDaemon.java` + `server.py` | Native қосымшалар (WhatsApp Document, Telegram, т.б.): мәтінмен басу, теру, playbook | ~15–50 мс |
-| **3. Автономды AI Конвейер** | `builders-ai/flow_before_after.py` + `flow_upscale_all_720p.py` + `render_viral_shorts.py` + `find_ai_leads.py` | **0 LLM лимитпен** тегін суреттер + 3–15с клиптер + AI 720p upscale + кадр-бұғатталған 2K `libx264` монтаж + клиент радары | ~20–30 мин |
+| **3. Автономды AI Конвейер** | `builders-ai/flow_before_after.py` + `render_viral_shorts.py` + `build_morph_pptx.py` + `render_morph_video.py` + `canva_web.py` + `find_ai_leads.py` | **0 LLM лимитпен** тегін суреттер + 3–15с клиптер + 2K `libx264` монтаж + Cinema PowerPoint `Morph` `.pptx`/видео + Canva Web CDP + Blue Ocean клиент радары | ~2–30 мин |
 
 ---
 
@@ -98,7 +98,7 @@ bash android-control-mcp/build_dex.sh
 
 ---
 
-## 3. ⚠️ ЖІБЕРМЕУ КЕРЕК 28 НАҚТЫ ҚАТЕ (Тәжірибеден алынған!)
+## 3. ⚠️ ЖІБЕРМЕУ КЕРЕК 32 НАҚТЫ ҚАТЕ (Тәжірибеден алынған!)
 
 ### 🎬 А. AI Видео және Промпт қателері (абсурдты 0-ге түсіру)
 
@@ -274,4 +274,27 @@ bash android-control-mcp/build_dex.sh
 ### 28. Жылдам PNG титр қабаттау және `documentsui` (WhatsApp Document) басқаруы
 - **FFmpeg PNG титрі:** `-loop 1 -t 298` орнына **`-framerate 24 -loop 1 -t 5.2`** + `setpts=PTS+start/TB` + `overlay=0:0:eof_action=pass` қолданыңыз (әйтпесе жылдамдық 0.5 fps-ке дейін құлайды).
 - **Үлкен MP4-ті WhatsApp-қа Document ретінде жіберу:** Android `documentsui` файл карточкасы `UiDaemon` accessibility-басуын елемесе, тікелей `adb shell input tap <x> <y>` қолданыңыз.
-- **Клиент радары (`builders-ai/find_ai_leads.py`):** 17 Telegram фриланс арнасын + Kwork (<=15 өтінім) + Habr Freelance + FL.ru RSS-ті 16 ағында ~5 секундта сүзіп береді.
+- **Клиент радары (`builders-ai/find_ai_leads.py` + `blue_ocean_groups.md`):** 28 Telegram арнасын (Blue Ocean UZ/KG/KZ/AZ + Kaspi/WB/UGC + ТМД) + Kwork (<=15 өтінім) + Habr Freelance + FL.ru RSS-ті Unicode word-boundary сүзгісімен ~5 секундта сүзіп береді.
+
+---
+
+## 8. PowerPoint Morph, Canva Web CDP және Blue Ocean анти-спам ережелері (v2.2 жаңарту)
+
+### 29. Canva Web редакторы `iframe[0].contentDocument` ішінде орналасады
+- **Қате:** Ресми `canva` MCP `create-design` арқылы жасалған презентациялар біркелкі AI-шаблон сияқты көрінеді және анимация қосу құралы жоқ; ал `canva.com/design/.../edit` бетінде негізгі `document`-тан редактор түймелері табылмайды.
+- **✅ Шешімі (`canva_web.py`):** Chrome CDP-да десктоп `User-Agent` (`1280×800`) қосып, редактордың нағыз UI-ын (барлық 30+ анимация, шрифт өлшемі, дизайнерлік шаблондар) **`document.querySelectorAll('iframe')[0].contentDocument`** ішінен басқарыңыз; содан кейін `canva` MCP арқылы `get-design-thumbnails` / `export-design` (`.pptx`/`.pdf`) алуға болады.
+
+### 30. PowerPoint `Morph` бірқалыптылығы (`p14:dur`) және Google Flow WebP алдауы
+- **Қате 1 (Секірмелі Morph):** Стандартты `spd="med"` өтуі небәрі `0.75s` (тым тез әрі жұлқынады); ал `python-pptx` Google Flow-дан `.png` атымен түскен файлдарды ашқанда `ValueError: unsupported image format, got 'WEBP'` береді.
+- **✅ Шешімі (`build_morph_pptx.py` + `run_flow_pptx_images.py`):**
+  - Әр слайдтың `p159:morph option="byObject"` тегіне нақты миллисекунд **`p14:dur="1350..1850"`** беріңіз, объектілерді `!!` префиксімен жұптаңыз, ал Flow суреттерін `PIL.Image.open(...).convert("RGB").save(..., format="PNG")` арқылы таза PNG-ге айналдырыңыз.
+  - Кинолық камера артқа шегінуі (dolly-out) үшін соңғы кадрдағы музей қабырғасын алдыңғы слайдта дәл `SLIDE_W / frame_w` есе үлкейтіп (`pre-stage`) қойыңыз — сонда картина мен қабырға бірге рамкаға отырады.
+
+### 31. `ffmpeg boxblur` баяулығы және Android Галерея папкасы
+- **Қате:** 1080×1920 вертикал фонға тікелей `boxblur=28:4` қолдану ARM CPU-да өте баяу істейді; ал видеоны жай `/sdcard/DCIM/`-ке көшіру Android Галереясында (TikTok таңдау терезесінде) көрсетпеуі мүмкін.
+- **✅ Шешімі (`render_morph_video.py`):** Фонды алдымен `135×240` дейін кішірейтіп → `boxblur=4:2` → `1080×1920:flags=bilinear` етіп қайта үлкейтіңіз (**20× жылдам**, боке таза). Дайын файлды міндетті түрде **`/sdcard/DCIM/Camera/`** ішіне көшіріп `termux-media-scan` шақырыңыз.
+
+### 32. Жаңа Telegram аккаунттағы `PeerFloodError` және ортақ сессия қаупі
+- **Қате 1:** `@SpamBot` таза көрсетсе де, жаңа (Premium емес) Telegram аккаунтынан бейтаныс 3–4 адамға қатарынан суық хат жіберу уақытша `PeerFloodError` тудырады; ал кейбір адресаттар `ALLOW_PAYMENT_REQUIRED_400` (Stars) талап етеді.
+- **Қате 2:** Railway `messenger-hub` қолданып отырған Telethon `.session` файлын Termux-тан қатар ашу `AuthKeyDuplicatedError` қаупін тудырады.
+- **✅ Шешімі:** Суық хаттарды сирек әрі кідіріспен (күніне 2–3 нақты тапсырыс, сілтемесіз, табиғи мәтінмен) жіберіп, негізгі клиент ағынын ашық чаттар мен TikTok/Reels портфолиосы арқылы тартыңыз. Локалды сканерлеуде ешқашан Railway сессиясын қолданбаңыз — ашық `t.me/s/` парсерін (`find_ai_leads.py`) пайдаланыңыз.

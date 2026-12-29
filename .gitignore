@@ -7,6 +7,9 @@ pending_auth.json
 *.key
 *.pem
 *credentials*
+*.session
+*.session-*
+outreach_log.json
 
 # Build artifacts & compiled binaries
 build/
@@ -20,6 +23,7 @@ __pycache__/
 *.mp4
 *.mov
 *.mkv
+*.pptx
 *.png
 *.jpg
 *.jpeg

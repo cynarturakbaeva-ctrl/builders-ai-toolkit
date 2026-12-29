@@ -17,27 +17,55 @@ HEADERS = {
 }
 
 TG_CHANNELS = [
+    # High-fit AI / UGC / Kaspi & WB Sellers
+    "neirosetiwork", "ugcblog", "sellersellerwb",
     "aivacancychannel", "neiro_ai_vacancy", "Reelsvacancyhub", "neurodromo",
-    "vakansii_smm", "normrabota", "finder_vc", "vdhl_good", "dnative_job",
-    "kadrof_work", "freelance_taverna", "tg_freelance", "smm_rabota",
-    "ai_job_ru", "distantsiya", "work_for_writers", "digital_vacancies",
+    # Blue Ocean Regional (UZ / KG / KZ / AZ)
+    "smmprtashkent", "ugcuzb", "freelance_uzb", "itcloz", "bestjob_uz", "ish_bor",
+    "smmvbishkek", "rabota_almaty", "likeostan", "hellojobaz",
+    # CIS Remote / SMM / Freelance
+    "theyseeku", "vakansii_smm", "normrabota", "finder_vc", "vdhl_good",
+    "dnative_job", "kadrof_work", "freelance_taverna", "tg_freelance",
+    "smm_rabota", "ai_job_ru", "distantsiya", "digital_vacancies",
 ]
 
-SKILL_KWS = [
-    "ии", "ai", "нейро", "видео", "ролик", "рилс", "reels", "shorts",
-    "монтаж", "ожив", "фото", "бот", "telegram", "телеграм", "презентац",
-    "veo", "kling", "sora", "runway", "higgsfield", "аватар", "анимац", "новогод",
-]
+BLUE_OCEAN_SET = {
+    "neirosetiwork", "ugcblog", "sellersellerwb",
+    "smmprtashkent", "ugcuzb", "freelance_uzb", "itcloz", "bestjob_uz", "ish_bor",
+    "smmvbishkek", "rabota_almaty", "likeostan", "hellojobaz",
+}
+
+SKILL_PAT = re.compile(
+    r"(?:(?<![a-zа-яёәғқңөұүһі])(?:ии|ai|ugc|veo|kling|sora|runway|higgsfield|reels|shorts|pptx)(?![a-zа-яёәғқңөұүһі])"
+    r"|нейро|видео|ролик|рилс|монтаж|мобилограф|рилсмейкер|ожив|аватар|анимац|мультик"
+    r"|презентац|слайд|powerpoint|инфографик|карточк[аиу]|ai-креатор|ии-креатор|ai-видео|ии-видео|видеоконтент"
+    r"|video|montaj|mobilograf|rolik|animatsiya|телеграм[\s\-]?бот|telegram[\s\-]?bot)",
+    re.I,
+)
 
 BUYER_KWS = [
     "ищу", "ищем", "нужен", "нужна", "нужны", "требуется", "заказ", "срочно",
     "сделать", "создать", "смонтировать", "бюджет", "оплата", "вакансия",
+    # UZ / KZ / KG / AZ
+    "kerak", "qidirmoqda", "izlayapmiz", "ishga", "vakansiya", "talab",
+    "керек", "қажет", "іздеп", "тапсырыс", "axtarılır", "tələb olunur",
 ]
 
 EXCLUDE_KWS = [
     "без использования ии", "без ии", "без нейросетей", "зимняя акция для ai-креаторов",
     "я анастасия", "привет! я роман", "автор курса", "практикума", "размещение резюме",
+    "ищу работу", "ищу проекты", "меня зовут", "моё портфолио", "я мобилограф",
+    "всё в одной папке", "в одну удобную вкладку", "подборка каналов",
+    "техничк", "уборщиц", "сварщик", "электрик", "кассир", "грузчик", "водитель",
 ]
+
+ADMIN_HANDLES = {
+    "@aivacancychannel", "@reelsvacancyhub", "@neiro_ai_vacancy",
+    "@vmpradmin", "@almazovaalinaa", "@vacancy_admin", "@ishboruz_admin",
+    "@olya_inwork_b2b", "@hellojobazreklam", "@rivolari",
+    "@sellersellerwb", "@ugcblog", "@neirosetiwork", "@smmprtashkent",
+    "@smmvbishkek", "@casttashkent", "@castingbishkek", "@ishbor_adminbot",
+}
 
 
 def fetch(url, timeout=8):
@@ -68,18 +96,23 @@ def scan_tg(ch):
             low = txt.lower()
             if any(bad in low for bad in EXCLUDE_KWS):
                 continue
-            if any(sk in low for sk in SKILL_KWS) and any(bk in low for bk in BUYER_KWS):
+            if SKILL_PAT.search(low) and any(bk in low for bk in BUYER_KWS):
                 contacts = [
                     c for c in dict.fromkeys(re.findall(r"@[A-Za-z0-9_]{4,}", txt))
-                    if c.lower() not in (f"@{ch.lower()}", "@aivacancychannel", "@reelsvacancyhub", "@neiro_ai_vacancy")
+                    if c.lower() != f"@{ch.lower()}" and c.lower() not in ADMIN_HANDLES
                 ]
-                if not contacts:
+                phones = [
+                    p.strip() for p in dict.fromkeys(re.findall(r"(?:\+?(?:998|996|994|7)\d{9,10}|0[57]\d{8})", re.sub(r"[\s\-()]", "", txt)))
+                ]
+                all_contacts = contacts[:3] + phones[:2]
+                if not all_contacts:
                     continue
                 out.append({
                     "source": f"TG/@{ch}",
+                    "blue_ocean": ch in BLUE_OCEAN_SET,
                     "date": dt,
                     "title": txt.splitlines()[0][:95],
-                    "contact": ", ".join(contacts[:3]),
+                    "contact": ", ".join(all_contacts[:3]),
                     "url": f"https://t.me/{lm.group(1)}" if lm else f"https://t.me/{ch}",
                     "desc": re.sub(r"\s+", " ", txt)[:240],
                 })
@@ -124,7 +157,7 @@ def scan_kwork():
                 low = (name + " " + desc).lower()
                 if any(bad in low for bad in EXCLUDE_KWS):
                     continue
-                if cnt <= 15 and any(sk in low for sk in SKILL_KWS):
+                if cnt <= 15 and SKILL_PAT.search(low):
                     seen.add(wid)
                     out.append({
                         "source": f"Kwork/{cname}",
@@ -161,7 +194,7 @@ def scan_habr():
                 pm = re.search(r'<span class="count">(.*?)</span>', c, re.S)
                 price = html.unescape(re.sub(r"<[^>]+>", "", pm.group(1))).strip() if pm else "договорная"
                 low = title.lower()
-                if any(sk in low for sk in SKILL_KWS):
+                if SKILL_PAT.search(low):
                     seen.add(href)
                     out.append({
                         "source": "Habr Freelance",
@@ -193,7 +226,7 @@ def scan_fl():
                 low = (title + " " + desc).lower()
                 if any(bad in low for bad in EXCLUDE_KWS):
                     continue
-                if any(sk in low for sk in SKILL_KWS):
+                if SKILL_PAT.search(low):
                     seen.add(link)
                     out.append({
                         "source": "FL.ru" + (" [FREE]" if "(для всех)" in title else ""),
@@ -231,9 +264,19 @@ def main():
             seen_tg.add(k)
             tg_uniq.append(x)
 
-    print(f"=== 1. DIRECT TELEGRAM CLIENTS (NO SIGNUP NEEDED): {len(tg_uniq)} ===")
-    for i, x in enumerate(tg_uniq[:10], 1):
-        print(f"{i}. [{x['date']}] {x['source']} | TG: {x['contact']}")
+    bo_uniq = [x for x in tg_uniq if x.get("blue_ocean")]
+    cis_uniq = [x for x in tg_uniq if not x.get("blue_ocean")]
+
+    print(f"=== 1A. BLUE OCEAN (UZ / KG / KZ / AZ + AI/UGC/KASPI): {len(bo_uniq)} ===")
+    for i, x in enumerate(bo_uniq[:15], 1):
+        print(f"{i}. [{x['date']}] {x['source']} | Contact: {x['contact']}")
+        print(f"   {x['title']}")
+        print(f"   {x['url']}")
+        print(f"   {x['desc']}")
+
+    print(f"\n=== 1B. CIS TELEGRAM CLIENTS (NO SIGNUP NEEDED): {len(cis_uniq)} ===")
+    for i, x in enumerate(cis_uniq[:10], 1):
+        print(f"{i}. [{x['date']}] {x['source']} | Contact: {x['contact']}")
         print(f"   {x['title']}")
         print(f"   {x['url']}")
         print(f"   {x['desc']}")
